@@ -48,7 +48,7 @@ export function CheckoutStart({ plan, userId, cancelled }: { plan: string; userI
         return;
       }
       const target = new URL(result.url || "");
-      if (target.protocol !== "https:" || target.hostname !== "checkout.dodopayments.com" || target.username || target.password) {
+      if (target.protocol !== "https:" || !["checkout.dodopayments.com", "test.checkout.dodopayments.com"].includes(target.hostname) || target.username || target.password) {
         throw new Error("The payment link could not be verified. Please try again.");
       }
       window.location.assign(target.toString());

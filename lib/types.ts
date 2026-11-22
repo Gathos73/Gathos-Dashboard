@@ -14,6 +14,9 @@ export type TrialUsage = {
 };
 
 export type DashboardUser = {
+  free_allowance?: UsageLimits | null;
+  subscription_trial_eligible?: boolean;
+  subscription_trial_ends_at?: string | null;
   subscription?: {
     id: string;
     status: string;
@@ -119,7 +122,7 @@ export type UsageLimits = {
   items: Array<{
     id: string;
     label: string;
-    kind: "requests" | "queue" | "concurrency";
+    kind: "requests" | "lifetime" | "queue" | "concurrency";
     limit: number;
     used: number;
     remaining: number;

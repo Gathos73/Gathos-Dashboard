@@ -40,7 +40,7 @@ export function SubscriptionDetails({ user }: { user: DashboardUser }) {
       { label: "Renewal / period end", value: formatDate(subscription.current_period_ends_at) },
     ] : [{ label: "Renewal", value: noBilling || interval === "none" ? "Does not renew" : "Not available" }]),
     ...(subscription.ends_at ? [{
-      label: subscription.source === "trial" ? "Trial ends" : "Access ends",
+      label: subscription.source === "trial" || user.subscription_trial_ends_at ? "Trial ends" : "Access ends",
       value: formatDate(subscription.ends_at),
     }] : []),
     ...(subscription.cancelled_at ? [{ label: "Cancelled", value: formatDate(subscription.cancelled_at) }] : []),

@@ -180,11 +180,17 @@ export function SubscriptionClient({
         ) : null}
       </section>
 
+      {user.free_allowance ? <section className="subscription-details" aria-labelledby="free-allowance-title">
+        <h2 id="free-allowance-title">Your free generations</h2>
+        <p>5 generations per product. No expiry. No card required.</p>
+        <dl>{user.free_allowance.items.map((item) => <div key={item.id}><dt>{item.label}</dt><dd>{item.remaining} of {item.limit} remaining{item.reserved ? ` · ${item.reserved} in progress` : ""}</dd></div>)}</dl>
+      </section> : null}
+      {user.subscription_trial_ends_at ? <div className="inline-notice inline-notice--success">Your subscription trial ends {new Intl.DateTimeFormat("en-US", { dateStyle: "medium" }).format(new Date(user.subscription_trial_ends_at))}. Billing starts after your trial.</div> : null}
       <SubscriptionDetails user={user} />
 
       <div className="plans-heading">
         <div><p className="panel-kicker">Available plans</p><h2>Choose your plan.</h2></div>
-        <p>Access activates after payment. Applicable taxes are shown at checkout.</p>
+        <p>{user.subscription_trial_eligible ? "Your first subscription includes 7 days free. Add a payment method at checkout; billing starts after the trial." : "Access activates after payment. Applicable taxes are shown at checkout."}</p>
       </div>
       <div className="plan-grid">
         {availablePlans === null ? <p>Loading plans…</p> : availablePlans.length === 0 ? <p>No public plans are available for checkout right now.</p> : availablePlans.map((plan) => (

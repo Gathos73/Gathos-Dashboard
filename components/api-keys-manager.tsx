@@ -313,7 +313,7 @@ export function ApiKeysManager({ demo, user: initialUser, initialKeys }: { demo:
 
       {!(user.product_codes ?? []).some((code) => canCreateProductKey(user, code)) ? (
         <div className="inline-notice inline-notice--warning">
-          <WarningIcon /> Start a trial or choose a paid plan before creating API keys.
+          <WarningIcon /> Choose a plan to restore access before creating API keys.
         </div>
       ) : null}
       {error ? <div className="inline-notice inline-notice--danger" role="alert"><WarningIcon /> {error}</div> : null}

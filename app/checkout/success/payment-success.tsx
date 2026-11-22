@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
 import { DashboardApiError, dashboardRequest } from "@/lib/client-api";
-import { CheckIcon, KeyIcon, SparklesIcon } from "@/components/icons";
+import { CheckIcon, KeyIcon } from "@/components/icons";
 
-type PaymentStatus = { status: "pending" | "confirmed" | "failed" | "inactive"; plan_name: string };
+type PaymentStatus = { status: "pending" | "confirmed" | "trial_active" | "failed" | "inactive"; plan_name: string; trial_ends_at?: string | null };
 
 function Confetti() {
   return (
@@ -61,7 +61,8 @@ export function PaymentSuccess({ checkout }: { checkout: string }) {
     return () => { active = false; clearTimeout(timer); };
   }, [checkout, attempt]);
 
-  const confirmed = payment?.status === "confirmed";
+  const trialActive = payment?.status === "trial_active";
+  const confirmed = payment?.status === "confirmed" || trialActive;
   const inactive = payment?.status === "inactive";
   const failed = payment?.status === "failed";
   return (
@@ -71,8 +72,9 @@ export function PaymentSuccess({ checkout }: { checkout: string }) {
         {confirmed ? (
           <>
             <div className="purchase-check"><CheckIcon /><Confetti /></div>
-            <p className="eyebrow">Payment confirmed</p>
+            <p className="eyebrow">{trialActive ? "Your 7-day trial is active" : "Payment confirmed"}</p>
             <h1>Your {payment.plan_name} plan is active</h1>
+            {trialActive && <p>Your first subscription includes 7 days free. {payment.trial_ends_at ? `Your paid subscription starts ${new Intl.DateTimeFormat("en-US", { dateStyle: "medium" }).format(new Date(payment.trial_ends_at))}.` : "Billing begins after your trial."} Manage your subscription in Dodo Payments.</p>}
             <section className="purchase-next-steps" aria-labelledby="purchase-next-heading">
               <h2 id="purchase-next-heading">Your next step</h2>
               <div className="purchase-next-grid">
@@ -93,9 +95,9 @@ export function PaymentSuccess({ checkout }: { checkout: string }) {
           </>
         ) : (
           <>
-            <p className="eyebrow">{inactive ? "Subscription updated" : failed ? "Checkout unavailable" : "Payment confirmation"}</p>
-            <h1>{inactive ? "This purchase is no longer active" : failed ? "Checkout could not be completed" : "Confirming your payment…"}</h1>
-            <p>{message || (inactive || failed ? "Review your current subscription for details." : "Your plan will be ready once payment is confirmed.")}</p>
+            <p className="eyebrow">{inactive ? "Subscription updated" : failed ? "Checkout unavailable" : "Subscription confirmation"}</p>
+            <h1>{inactive ? "This purchase is no longer active" : failed ? "Checkout could not be completed" : "Confirming your subscription…"}</h1>
+            <p>{message || (inactive || failed ? "Review your current subscription for details." : "Your plan will be ready once Dodo confirms your subscription.")}</p>
             {message && <button type="button" className="button button-primary" onClick={() => { setMessage(""); setAttempt((value) => value + 1); }}>Check again</button>}
             <Link className="purchase-secondary" href="/subscription">View subscription</Link>
           </>
