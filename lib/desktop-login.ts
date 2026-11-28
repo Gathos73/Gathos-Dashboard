@@ -57,6 +57,8 @@ export function validateDesktopRedirect(value: unknown, expectedState: string): 
     return url.protocol === "gathos:"
       && url.host === "auth"
       && url.pathname === "/callback"
+      && !url.username
+      && !url.password
       && !url.hash
       && keys.length === 2
       && keys.every((key) => key === "state" || key === "code")

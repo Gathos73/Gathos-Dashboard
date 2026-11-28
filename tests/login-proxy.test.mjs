@@ -73,3 +73,17 @@ test('desktop authorization is forwarded only as a same-origin POST with its ses
   getRequest.cookies = req.cookies;
   assert.equal((await route.GET(getRequest, context)).status, 404);
 });
+
+test('desktop authorization rejects unsafe callback bodies before forwarding', async (t) => {
+  t.mock.method(globalThis, 'fetch', () => { throw new Error('unsafe desktop body must not be forwarded'); });
+  const req = new Request('http://dashboard.test/api/auth/desktop-authorize', {
+    method: 'POST', headers: { origin: 'http://dashboard.test', 'content-type': 'application/json' },
+    body: JSON.stringify({ callback_url: 'https://evil.test/callback', state: 'production-test-state-123456', source: 'desktop-mac' }),
+  });
+  req.nextUrl = new URL(req.url);
+  req.cookies = { get() {} };
+  const context = { params: Promise.resolve({ path: ['auth', 'desktop-authorize'] }) };
+  const response = await route.POST(req, context);
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), { error: 'invalid_desktop_request' });
+});

@@ -62,6 +62,7 @@ test('validates only matching one-time desktop callbacks', () => {
     `gathos://evil/callback?code=x&state=${state}`, `gathos://auth/elsewhere?code=x&state=${state}`,
     `gathos://auth/callback?code=x&state=other`, `gathos://auth/callback?state=${state}`,
     `gathos://auth/callback?code=x&state=${state}&access_token=secret`,
+    `gathos://user:password@auth/callback?code=x&state=${state}`,
     `gathos://auth/callback?code=x&code=y&state=${state}`,
   ]) assert.equal(validateDesktopRedirect(url, state), false);
 });

@@ -144,6 +144,22 @@ async function readRequestBody(request: NextRequest): Promise<ArrayBuffer | unde
   return body.buffer as ArrayBuffer;
 }
 
+function isValidDesktopAuthorizationBody(rawBody: ArrayBuffer | undefined): boolean {
+  if (!rawBody) return false;
+  try {
+    const value = JSON.parse(new TextDecoder().decode(rawBody)) as Record<string, unknown>;
+    return Object.keys(value).length === 3
+      && Object.keys(value).every((key) => ["callback_url", "state", "source"].includes(key))
+      && value.callback_url === "gathos://auth/callback"
+      && value.source === "desktop-mac"
+      && typeof value.state === "string"
+      && value.state.length >= 16
+      && value.state.length <= 512;
+  } catch {
+    return false;
+  }
+}
+
 function requestHeaders(request: NextRequest, upstreamPath: string): Headers {
   const headers = new Headers(request.headers);
   for (const name of HOP_BY_HOP_HEADERS) headers.delete(name);
@@ -208,6 +224,9 @@ async function forward(request: NextRequest, context: RouteContext): Promise<Res
       );
     }
     return Response.json({ error: "invalid_request_body" }, { status: 400 });
+  }
+  if (path.join("/") === "auth/desktop-authorize" && !isValidDesktopAuthorizationBody(rawBody)) {
+    return Response.json({ error: "invalid_desktop_request" }, { status: 400 });
   }
 
   const token = request.cookies.get(cookieName("gathos_session"))?.value;
