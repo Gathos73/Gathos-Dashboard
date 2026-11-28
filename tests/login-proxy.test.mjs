@@ -48,3 +48,28 @@ test('password recovery remains POST-only and rejects cross-origin requests', as
   assert.equal((await route.GET(request('GET'), context)).status, 404);
   assert.equal((await route.POST(request('POST', 'https://untrusted.test'), context)).status, 403);
 });
+
+test('desktop authorization is forwarded only as a same-origin POST with its session cookie', async (t) => {
+  const body = { callback_url: 'gathos://auth/callback', state: 'production-test-state-123456', source: 'desktop-mac' };
+  const req = new Request('http://dashboard.test/api/auth/desktop-authorize', {
+    method: 'POST', headers: { origin: 'http://dashboard.test', 'content-type': 'application/json', cookie: 'gathos_session=session-value' },
+    body: JSON.stringify(body),
+  });
+  req.nextUrl = new URL(req.url);
+  req.cookies = { get: (name) => name === 'gathos_session' ? { value: 'session-value' } : undefined };
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(url.href, 'http://backend.test/api/auth/desktop-authorize');
+    assert.equal(options.method, 'POST');
+    assert.deepEqual(JSON.parse(new TextDecoder().decode(options.body)), body);
+    assert.equal(options.headers.get('cookie'), 'gathos_session=session-value');
+    return Response.json({ ok: true, redirect_url: 'gathos://auth/callback?code=once&state=production-test-state-123456' });
+  });
+  const context = { params: Promise.resolve({ path: ['auth', 'desktop-authorize'] }) };
+  const response = await route.POST(req, context);
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).ok, true);
+  const getRequest = new Request(req.url, { method: 'GET', headers: { origin: 'http://dashboard.test' } });
+  getRequest.nextUrl = new URL(getRequest.url);
+  getRequest.cookies = req.cookies;
+  assert.equal((await route.GET(getRequest, context)).status, 404);
+});

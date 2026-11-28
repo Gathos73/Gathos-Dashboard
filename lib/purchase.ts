@@ -1,6 +1,11 @@
 const PLAN_CODE = /^[a-z][a-z0-9_]{1,79}$/;
 const CHECKOUT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+export function safeLoginDestination(returnTo: string | string[] | undefined, plan: string | null, checkout: string | null): string {
+  if (typeof returnTo === "string" && (returnTo === "/desktop-login" || returnTo === "/desktop-login?resume=1")) return returnTo;
+  return purchaseDestination(plan, checkout);
+}
+
 export function selectedPlan(value: string | undefined): string | null {
   return typeof value === "string" && PLAN_CODE.test(value) ? value : null;
 }

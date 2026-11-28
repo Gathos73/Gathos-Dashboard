@@ -69,6 +69,7 @@ function isAllowedRoute(path: string[], method: string): boolean {
     return methodIs(method, "GET", "HEAD");
   }
   if (joined === "auth/logout") return method === "POST";
+  if (joined === "auth/desktop-authorize") return method === "POST";
   if (["auth/google", "auth/apple", "auth/github", "auth/login"].includes(joined)) {
     return methodIs(method, "GET", "HEAD");
   }
