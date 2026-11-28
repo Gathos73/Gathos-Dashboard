@@ -147,14 +147,18 @@ async function readRequestBody(request: NextRequest): Promise<ArrayBuffer | unde
 function isValidDesktopAuthorizationBody(rawBody: ArrayBuffer | undefined): boolean {
   if (!rawBody) return false;
   try {
-    const value = JSON.parse(new TextDecoder().decode(rawBody)) as Record<string, unknown>;
+    const text = new TextDecoder().decode(rawBody);
+    const value = JSON.parse(text) as Record<string, unknown>;
     return Object.keys(value).length === 3
       && Object.keys(value).every((key) => ["callback_url", "state", "source"].includes(key))
       && value.callback_url === "gathos://auth/callback"
       && value.source === "desktop-mac"
       && typeof value.state === "string"
       && value.state.length >= 16
-      && value.state.length <= 512;
+      && value.state.length <= 512
+      // The dashboard sends this canonical JSON shape. Exact serialization
+      // also rejects duplicate keys, which JSON.parse would otherwise collapse.
+      && JSON.stringify(value) === text;
   } catch {
     return false;
   }

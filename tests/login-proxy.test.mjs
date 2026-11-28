@@ -87,3 +87,16 @@ test('desktop authorization rejects unsafe callback bodies before forwarding', a
   assert.equal(response.status, 400);
   assert.deepEqual(await response.json(), { error: 'invalid_desktop_request' });
 });
+
+test('desktop authorization rejects duplicate JSON security fields', async (t) => {
+  t.mock.method(globalThis, 'fetch', () => { throw new Error('duplicate desktop fields must not be forwarded'); });
+  const req = new Request('http://dashboard.test/api/auth/desktop-authorize', {
+    method: 'POST', headers: { origin: 'http://dashboard.test', 'content-type': 'application/json' },
+    body: '{"callback_url":"gathos://auth/callback","state":"production-test-state-123456","state":"attacker-state-123456","source":"desktop-mac"}',
+  });
+  req.nextUrl = new URL(req.url);
+  req.cookies = { get() {} };
+  const response = await route.POST(req, { params: Promise.resolve({ path: ['auth', 'desktop-authorize'] }) });
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), { error: 'invalid_desktop_request' });
+});
