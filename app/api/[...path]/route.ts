@@ -144,21 +144,85 @@ async function readRequestBody(request: NextRequest): Promise<ArrayBuffer | unde
   return body.buffer as ArrayBuffer;
 }
 
+function hasDuplicateJsonKeys(text: string): boolean {
+  let index = 0;
+  const whitespace = () => { while (/\s/.test(text[index] ?? "")) index += 1; };
+  const readString = (): string => {
+    const start = index;
+    index += 1;
+    while (index < text.length) {
+      if (text[index] === "\\") { index += 2; continue; }
+      if (text[index] === '"') {
+        index += 1;
+        return JSON.parse(text.slice(start, index)) as string;
+      }
+      index += 1;
+    }
+    throw new SyntaxError("unterminated JSON string");
+  };
+  const readValue = (): boolean => {
+    whitespace();
+    if (text[index] === '"') { readString(); return false; }
+    if (text[index] === "[") {
+      index += 1; whitespace();
+      if (text[index] === "]") { index += 1; return false; }
+      while (index < text.length) {
+        if (readValue()) return true;
+        whitespace();
+        if (text[index] === "]") { index += 1; return false; }
+        if (text[index] !== ",") throw new SyntaxError("invalid JSON array");
+        index += 1;
+      }
+      throw new SyntaxError("unterminated JSON array");
+    }
+    if (text[index] === "{") {
+      index += 1; whitespace();
+      const keys = new Set<string>();
+      if (text[index] === "}") { index += 1; return false; }
+      while (index < text.length) {
+        whitespace();
+        if (text[index] !== '"') throw new SyntaxError("invalid JSON object key");
+        const key = readString();
+        if (keys.has(key)) return true;
+        keys.add(key);
+        whitespace();
+        if (text[index] !== ":") throw new SyntaxError("invalid JSON object");
+        index += 1;
+        if (readValue()) return true;
+        whitespace();
+        if (text[index] === "}") { index += 1; return false; }
+        if (text[index] !== ",") throw new SyntaxError("invalid JSON object");
+        index += 1;
+      }
+      throw new SyntaxError("unterminated JSON object");
+    }
+    while (index < text.length && !/[\s,}\]]/.test(text[index])) index += 1;
+    if (index === 0) throw new SyntaxError("invalid JSON value");
+    return false;
+  };
+
+  try {
+    const duplicate = readValue();
+    whitespace();
+    return duplicate || index !== text.length;
+  } catch {
+    return true;
+  }
+}
+
 function isValidDesktopAuthorizationBody(rawBody: ArrayBuffer | undefined): boolean {
   if (!rawBody) return false;
   try {
     const text = new TextDecoder().decode(rawBody);
     const value = JSON.parse(text) as Record<string, unknown>;
-    return Object.keys(value).length === 3
+    return !hasDuplicateJsonKeys(text)
+      && Object.keys(value).length === 3
       && Object.keys(value).every((key) => ["callback_url", "state", "source"].includes(key))
       && value.callback_url === "gathos://auth/callback"
       && value.source === "desktop-mac"
       && typeof value.state === "string"
       && value.state.length >= 16
-      && value.state.length <= 512
-      // The dashboard sends this canonical JSON shape. Exact serialization
-      // also rejects duplicate keys, which JSON.parse would otherwise collapse.
-      && JSON.stringify(value) === text;
+      && value.state.length <= 512;
   } catch {
     return false;
   }

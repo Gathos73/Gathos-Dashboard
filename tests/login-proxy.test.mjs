@@ -53,7 +53,7 @@ test('desktop authorization is forwarded only as a same-origin POST with its ses
   const body = { callback_url: 'gathos://auth/callback', state: 'production-test-state-123456', source: 'desktop-mac' };
   const req = new Request('http://dashboard.test/api/auth/desktop-authorize', {
     method: 'POST', headers: { origin: 'http://dashboard.test', 'content-type': 'application/json', cookie: 'gathos_session=session-value' },
-    body: JSON.stringify(body),
+    body: ` {\n  "source": "${body.source}",\n  "state": "${body.state}",\n  "callback_url": "${body.callback_url}"\n} `,
   });
   req.nextUrl = new URL(req.url);
   req.cookies = { get: (name) => name === 'gathos_session' ? { value: 'session-value' } : undefined };
@@ -92,7 +92,7 @@ test('desktop authorization rejects duplicate JSON security fields', async (t) =
   t.mock.method(globalThis, 'fetch', () => { throw new Error('duplicate desktop fields must not be forwarded'); });
   const req = new Request('http://dashboard.test/api/auth/desktop-authorize', {
     method: 'POST', headers: { origin: 'http://dashboard.test', 'content-type': 'application/json' },
-    body: '{"callback_url":"gathos://auth/callback","state":"production-test-state-123456","state":"attacker-state-123456","source":"desktop-mac"}',
+    body: '{"callback_url":"gathos://auth/callback","state":"production-test-state-123456","st\\u0061te":"attacker-state-123456","source":"desktop-mac"}',
   });
   req.nextUrl = new URL(req.url);
   req.cookies = { get() {} };
