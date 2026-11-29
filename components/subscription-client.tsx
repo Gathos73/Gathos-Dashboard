@@ -200,9 +200,11 @@ export function SubscriptionClient({
             <p>{plan.description}</p>
             <div className="plan-price"><strong>{formatPlanPrice(plan.price_minor, plan.currency)}</strong><span>{plan.billing_interval === "none" ? "one time" : `/ ${plan.billing_interval}`}</span></div>
             <ul className="feature-list">{plan.products.map((product) => <li key={product}><CheckIcon /> {product}</li>)}</ul>
-            <button className="button button-primary plan-button" type="button" disabled={user.plan === plan.code || plan.is_downgrade || loadingPlan !== null} onClick={() => void choosePlan(plan.code)}>
-              {user.plan === plan.code ? "Your current plan" : plan.is_downgrade ? "Downgrade unavailable" : loadingPlan === plan.code ? "Opening checkout…" : `Choose ${plan.display_name}`}
-            </button>
+            {user.plan !== plan.code && !plan.is_downgrade && !(plan.code === "pro_plus" && user.plan === "pro")
+              ? <Link className="button button-primary plan-button" href={`/plans/${encodeURIComponent(plan.code)}`}>Choose {plan.display_name}</Link>
+              : <button className="button button-primary plan-button" type="button" disabled={user.plan === plan.code || plan.is_downgrade || loadingPlan !== null} onClick={() => void choosePlan(plan.code)}>
+                {user.plan === plan.code ? "Your current plan" : plan.is_downgrade ? "Downgrade unavailable" : loadingPlan === plan.code ? "Opening checkout…" : `Choose ${plan.display_name}`}
+              </button>}
           </article>
         ))}
       </div>

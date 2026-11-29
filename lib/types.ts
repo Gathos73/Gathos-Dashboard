@@ -14,10 +14,12 @@ export type TrialUsage = {
 };
 
 export type DashboardUser = {
+  priority_plan?: boolean;
   free_allowance?: UsageLimits | null;
   subscription_trial_eligible?: boolean;
   subscription_trial_ends_at?: string | null;
   subscription?: {
+    priority_plan?: boolean;
     id: string;
     status: string;
     source: string;

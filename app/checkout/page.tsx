@@ -11,9 +11,10 @@ export const metadata: Metadata = { title: "Checkout" };
 export default async function CheckoutPage({
   searchParams,
 }: {
-  searchParams: Promise<{ plan?: string; cancelled?: string }>;
+  searchParams: Promise<{ plan?: string; cancelled?: string; priority?: string }>;
 }) {
   const parameters = await searchParams;
+  const priority = parameters.priority === "1";
   const plan = selectedPlan(parameters.plan);
   if (!plan) {
     return (
@@ -24,6 +25,6 @@ export default async function CheckoutPage({
     );
   }
   const user = await getCurrentUser();
-  if (!user) redirect("/login?plan=" + encodeURIComponent(plan));
-  return <CheckoutStart plan={plan} userId={user.userId} cancelled={parameters.cancelled === "1"} />;
+  if (!user) redirect("/login?plan=" + encodeURIComponent(plan) + (priority ? "&priority=1" : ""));
+  return <CheckoutStart priorityPlan={priority} plan={plan} userId={user.userId} cancelled={parameters.cancelled === "1"} />;
 }

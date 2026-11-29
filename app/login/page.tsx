@@ -4,13 +4,15 @@ import { redirect } from "next/navigation";
 
 import { ArrowLeftIcon, AnalyticsIcon, CheckIcon, KeyIcon, SparklesIcon } from "@/components/icons";
 import { getCurrentUser } from "@/lib/server-user";
-import { safeLoginDestination, selectedPlan, selectedCheckout } from "@/lib/purchase";
+import { purchaseDestination, safeLoginDestination, selectedPlan, selectedCheckout } from "@/lib/purchase";
 import { trustedOAuthReturnTo } from "@/lib/desktop-login";
 import { LoginForm } from "./login-form";
+import { getPublicPlanCatalog } from "@/lib/server-plan-catalog";
+import { findPlanOffer } from "@/lib/plan-catalog";
 
 export const metadata: Metadata = { title: "Sign in" };
 
-type LoginPageProps = { searchParams: Promise<{ error?: string; logged_out?: string; plan?: string; checkout?: string; returnTo?: string | string[] }> };
+type LoginPageProps = { searchParams: Promise<{ error?: string; logged_out?: string; plan?: string; checkout?: string; returnTo?: string | string[]; signup?: string; priority?: string }> };
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://gathos.com";
 
@@ -32,10 +34,15 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const [user, parameters] = await Promise.all([getCurrentUser(), searchParams]);
   const plan = selectedPlan(parameters.plan);
   const checkout = selectedCheckout(parameters.checkout);
-  const destination = safeLoginDestination(parameters.returnTo, plan, checkout);
+  const destination = safeLoginDestination(parameters.returnTo, plan, checkout, parameters.priority === "1");
   if (user) redirect(destination);
+  const catalog = plan ? await getPublicPlanCatalog() : null;
+  const chosenOffer = plan && catalog ? findPlanOffer(catalog, plan, parameters.priority === "1")?.selected : null;
   const dashboardOrigin = process.env.APP_ORIGIN || process.env.NEXT_PUBLIC_DASHBOARD_URL || "https://dashboard.gathos.com";
-  const oauthReturnTo = trustedOAuthReturnTo(destination, dashboardOrigin);
+  const purchasePath = purchaseDestination(plan, checkout, parameters.priority === "1");
+  const oauthReturnTo = destination !== "/" && destination === purchasePath
+    ? new URL(purchasePath, dashboardOrigin).toString()
+    : trustedOAuthReturnTo(destination, dashboardOrigin);
   const authQuery = oauthReturnTo ? "?return_to=" + encodeURIComponent(oauthReturnTo) : "";
   const error = parameters.error ? AUTH_ERRORS[parameters.error] || "Sign-in could not be completed." : "";
 
@@ -47,7 +54,8 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           <p className="eyebrow">Welcome to Gathos</p>
           {parameters.logged_out === "1" ? <div className="inline-notice inline-notice--success"><CheckIcon /> You have been signed out.</div> : null}
           {error ? <div className="inline-notice inline-notice--danger" role="alert">{error}</div> : null}
-          <LoginForm destination={destination} purchasing={Boolean(plan)}>
+          {plan && <div className="login-plan-context"><span>Selected: <strong>{chosenOffer?.display_name || "Your plan"}</strong></span><Link href={`/plans/${encodeURIComponent(plan)}${parameters.priority === "1" ? "?priority=1" : ""}`}>Review plan</Link></div>}
+          <LoginForm destination={destination} purchasing={Boolean(plan)} startWithSignup={parameters.signup === "1"}>
             <div className="login-divider"><span>or</span></div>
             <Link className="workos-button" href={`/api/auth/google${authQuery}`} prefetch={false}>
               <span className="social-provider-icons" aria-hidden="true">
@@ -91,15 +99,15 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         </Link>
         <div className="login-story-copy">
           <p className="eyebrow eyebrow--light">One creative API workspace</p>
-          <h2>Build, test, and understand every request.</h2>
-          <p>Manage your media APIs without exposing credentials or crossing into internal administration.</p>
+          <h2>A little room to try.<br />A lot of room to create.</h2>
+          <p>Explore image, voice, and video generation in one workspace. Start free, then choose a plan when you’re ready.</p>
         </div>
         <div className="login-feature-list">
-          <div><span><AnalyticsIcon /></span><p><strong>Usage at a glance</strong><small>Service trends and key activity</small></p></div>
-          <div><span><KeyIcon /></span><p><strong>Scoped credentials</strong><small>Separate keys for each workflow</small></p></div>
-          <div><span><SparklesIcon /></span><p><strong>Built-in playground</strong><small>Test image, voice, and video safely</small></p></div>
+          <div><span><AnalyticsIcon /></span><p><strong>5 free generations per product</strong><small>Try each available product at your own pace</small></p></div>
+          <div><span><KeyIcon /></span><p><strong>No expiry. No card to start.</strong><small>Your free generations are ready whenever you are</small></p></div>
+          <div><span><SparklesIcon /></span><p><strong>7 days free on your first subscription</strong><small>Add a payment method at checkout. Billing starts after your trial.</small></p></div>
         </div>
-        <p className="login-story-footer">Gathos · Image, voice, and video APIs</p>
+        <p className="login-story-footer">Free generation allowance ends permanently when subscription access starts.</p>
       </aside>
     </main>
   );

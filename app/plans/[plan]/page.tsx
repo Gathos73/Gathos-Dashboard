@@ -1,0 +1,33 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getCurrentUser } from "@/lib/server-user";
+import { getPublicPlanCatalog } from "@/lib/server-plan-catalog";
+import { findPlanOffer } from "@/lib/plan-catalog";
+import { selectedPlan } from "@/lib/purchase";
+import { PlanDetails } from "./plan-details";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Your plan" };
+
+export default async function PlanPage({ params, searchParams }: { params: Promise<{ plan: string }>; searchParams: Promise<{ priority?: string }> }) {
+  const priority = (await searchParams).priority === "1";
+  const code = selectedPlan((await params).plan);
+  const [catalog, user] = await Promise.all([getPublicPlanCatalog(), getCurrentUser()]);
+  const match = catalog && code ? findPlanOffer(catalog, code, priority) : null;
+  const site = process.env.NEXT_PUBLIC_SITE_URL || "https://gathos.com";
+  if (!catalog || !match) {
+    return <main className="purchase-page">
+      <Link className="purchase-brand" href={site}>Gathos</Link>
+      <div className="purchase-content">
+        <p className="eyebrow">Your plan</p>
+        <h1>{!catalog ? "Plans couldn’t be loaded" : "This plan is no longer available"}</h1>
+        <p>{!catalog ? "Please try again in a moment." : "Choose another plan to continue."}</p>
+        {!catalog && <a className="button button-primary" href={`/plans/${encodeURIComponent(code || "")}${priority ? "?priority=1" : ""}`}>Try again</a>}
+        <Link className="purchase-secondary" href={site + "/#pricing"}>Back to plans</Link>
+      </div>
+    </main>;
+  }
+  return <PlanDetails plan={match.plan} selectedPriority={priority} windowSeconds={catalog.window_seconds}
+    freeGenerations={catalog.free_generations_per_product ?? 5} trialDays={catalog.subscription_trial_days ?? 7}
+    trialEligible={user ? Boolean(user.subscription_trial_eligible) : null} siteUrl={site} />;
+}

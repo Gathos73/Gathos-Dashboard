@@ -6,9 +6,10 @@ import { DashboardApiError, dashboardRequest, jsonRequest } from "@/lib/client-a
 
 type CheckoutResponse = { url?: string; checkout_id: string; completed?: boolean };
 
-export function CheckoutStart({ plan, userId, cancelled }: { plan: string; userId: string; cancelled: boolean }) {
+export function CheckoutStart({ plan, userId, cancelled, priorityPlan = false }: { priorityPlan?: boolean; plan: string; userId: string; cancelled: boolean }) {
   const pending = useRef<Promise<CheckoutResponse> | null>(null);
   const requestId = useRef<string | null>(null);
+  const refreshedStaleCheckout = useRef(false);
   const [attempt, setAttempt] = useState(0);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(!cancelled);
@@ -17,7 +18,7 @@ export function CheckoutStart({ plan, userId, cancelled }: { plan: string; userI
   useEffect(() => {
     if (!shouldStart) return;
     let active = true;
-    const storageKey = `gathos-checkout:${userId}:${plan}`;
+    const storageKey = `gathos-checkout:${userId}:${plan}:${priorityPlan ? "priority" : "standard"}`;
     if (!requestId.current) {
       try {
         const saved = JSON.parse(sessionStorage.getItem(storageKey) || "null");
@@ -38,7 +39,7 @@ export function CheckoutStart({ plan, userId, cancelled }: { plan: string; userI
     }
     pending.current ||= dashboardRequest<CheckoutResponse>(
       "/api/auth/checkout",
-      jsonRequest({ plan, request_id: requestId.current }, { method: "POST" }),
+      jsonRequest({ plan, priority_plan: priorityPlan, request_id: requestId.current }, { method: "POST" }),
     );
     const request = pending.current;
     void request.then((result) => {
@@ -55,15 +56,22 @@ export function CheckoutStart({ plan, userId, cancelled }: { plan: string; userI
     }).catch((failure: unknown) => {
       if (!active) return;
       if (failure instanceof DashboardApiError && failure.status === 401) {
-        window.location.replace("/login?plan=" + encodeURIComponent(plan));
+        window.location.replace("/login?plan=" + encodeURIComponent(plan) + (priorityPlan ? "&priority=1" : ""));
         return;
       }
       pending.current = null;
+      if (failure instanceof DashboardApiError && failure.code === "checkout_stale" && !refreshedStaleCheckout.current) {
+        refreshedStaleCheckout.current = true;
+        requestId.current = null;
+        try { sessionStorage.removeItem(storageKey); } catch { /* Storage may be unavailable. */ }
+        setAttempt((value) => value + 1);
+        return;
+      }
       setLoading(false);
       setError(failure instanceof Error ? failure.message : "Checkout could not be opened. Please try again.");
     });
     return () => { active = false; };
-  }, [plan, userId, shouldStart, attempt]);
+  }, [plan, userId, priorityPlan, shouldStart, attempt]);
 
   function retry() {
     setError("");
@@ -79,7 +87,7 @@ export function CheckoutStart({ plan, userId, cancelled }: { plan: string; userI
         <h1>{loading ? "Opening Dodo Payments…" : cancelled ? "Payment wasn’t completed" : "Checkout needs your attention"}</h1>
         <p>{error || (loading ? "You’ll enter your payment details on Dodo Payments." : "You can return to checkout when you’re ready.")}</p>
         {!loading && <button className="button button-primary" type="button" onClick={retry}>Continue to Dodo Payments</button>}
-        <Link className="purchase-secondary" href="/subscription">Manage subscription</Link>
+        <Link className="purchase-secondary" href={`/plans/${encodeURIComponent(plan)}${priorityPlan ? "?priority=1" : ""}`}>Review your plan</Link>
       </div>
     </main>
   );

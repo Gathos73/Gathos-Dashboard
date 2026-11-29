@@ -3,11 +3,13 @@ import { cachedRequest, clearRequestCache } from "./request-cache";
 export class DashboardApiError extends Error {
   retryAfterSeconds?: number;
   status: number;
+  code?: string;
 
-  constructor(message: string, status: number, retryAfterSeconds?: number) {
+  constructor(message: string, status: number, retryAfterSeconds?: number, code?: string) {
     super(message);
     this.name = "DashboardApiError";
     this.status = status;
+    this.code = code;
     this.retryAfterSeconds = retryAfterSeconds;
   }
 }
@@ -43,7 +45,7 @@ async function uncachedRequest<T>(url: string, options: RequestInit): Promise<T>
   if (response.status === 401 || response.status === 403) clearRequestCache();
   if (!response.ok) {
     const body = (payload && typeof payload === "object" ? payload : {}) as {
-      detail?: string | { message?: string };
+      detail?: string | { message?: string; code?: string };
       error?: string;
       message?: string;
       retry_after_seconds?: number;
@@ -59,6 +61,7 @@ async function uncachedRequest<T>(url: string, options: RequestInit): Promise<T>
       body.message || detail || body.error || gatewayMessage,
       response.status,
       retryAfter,
+      typeof body.detail === "object" ? body.detail?.code : undefined,
     );
   }
   return payload as T;
