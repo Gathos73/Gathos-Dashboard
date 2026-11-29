@@ -62,6 +62,10 @@ function isAllowedRoute(path: string[], method: string): boolean {
     return methodIs(method, "GET", "HEAD");
   }
 
+  if (path[0] === "offers" && /^[0-9a-f-]{36}\.[0-9a-f]{64}$/.test(path[1] ?? "")) {
+    if (path.length === 2) return methodIs(method, "GET", "HEAD");
+    if (path.length === 3 && ["checkout", "unsubscribe"].includes(path[2])) return method === "POST";
+  }
   if (joined === "auth/me" || joined === "auth/usage") return methodIs(method, "GET", "HEAD");
   if (joined === "auth/plans") return methodIs(method, "GET", "HEAD");
   if (joined === "auth/checkout") return method === "POST";
@@ -314,7 +318,7 @@ async function forward(request: NextRequest, context: RouteContext): Promise<Res
     if (upstream.status >= 500) {
       console.error("[dashboard-api] upstream failure", {
         method: request.method,
-        route: path.join("/"),
+        route: path[0] === "offers" ? "offers/[token]" : path.join("/"),
         status: upstream.status,
         elapsedMs: Date.now() - startedAt,
         rayId: request.headers.get("cf-ray"),
@@ -335,7 +339,7 @@ async function forward(request: NextRequest, context: RouteContext): Promise<Res
     const cause = error instanceof Error ? error.cause as { code?: unknown } | undefined : undefined;
     console.error("[dashboard-api] forwarding failure", {
       method: request.method,
-      route: path.join("/"),
+      route: path[0] === "offers" ? "offers/[token]" : path.join("/"),
       elapsedMs: Date.now() - startedAt,
       rayId: request.headers.get("cf-ray"),
       errorName: error instanceof Error ? error.name : "UnknownError",

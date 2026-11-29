@@ -3,6 +3,7 @@ const CHECKOUT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 
 export function safeLoginDestination(returnTo: string | string[] | undefined, plan: string | null, checkout: string | null, priority = false): string {
   if (typeof returnTo === "string" && (returnTo === "/desktop-login" || returnTo === "/desktop-login?resume=1")) return returnTo;
+  if (typeof returnTo === "string" && /^\/redeem\/[0-9a-f-]{36}\.[0-9a-f]{64}$/.test(returnTo)) return returnTo;
   return purchaseDestination(plan, checkout, priority);
 }
 

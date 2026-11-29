@@ -37,7 +37,7 @@ function PasswordField({ id, label, value, onChange, disabled, describedBy, isNe
   );
 }
 
-export function LoginForm({ destination = "/", purchasing = false, startWithSignup = false, children }: { destination?: string; purchasing?: boolean; startWithSignup?: boolean; children?: ReactNode }) {
+export function LoginForm({ destination = "/", purchasing = false, redeemingOffer = false, startWithSignup = false, children }: { destination?: string; purchasing?: boolean; redeemingOffer?: boolean; startWithSignup?: boolean; children?: ReactNode }) {
   const router = useRouter();
   const otpInputs = useRef<Array<HTMLInputElement | null>>([]);
   const completionInFlight = useRef(false);
@@ -222,7 +222,7 @@ export function LoginForm({ destination = "/", purchasing = false, startWithSign
 
   const describedBy = error ? "login-form-error" : undefined;
   const title = mode === "signin" ? "Welcome back" : step === "complete" ? "Password updated" : step === "verify" ? "Check your email" : step === "password" ? (resetting ? "Set a new password" : "Set your password") : resetting ? "Forgot your password?" : purchasing ? "Continue with your selected plan" : "Create your account";
-  const description = mode === "signin" ? "Sign in to your Gathos dashboard." : step === "complete" ? "Your password has been reset. Sign in with your new password." : step === "verify" ? `Enter the six-digit code sent to ${email.trim()}.` : step === "password" ? "Choose a password with at least eight characters." : resetting ? "Enter your account email and we’ll send you a verification code." : purchasing ? "Create your account to continue with your selected plan. Payment details come later, on Dodo Payments." : "Try every product with 5 free generations. No expiry. No card required.";
+  const description = mode === "signin" ? "Sign in to your Gathos dashboard." : step === "complete" ? "Your password has been reset. Sign in with your new password." : step === "verify" ? `Enter the six-digit code sent to ${email.trim()}.` : step === "password" ? "Choose a password with at least eight characters." : resetting ? "Enter your account email and we’ll send you a verification code." : redeemingOffer ? "Create your account to redeem your personal offer. Review payment details on Dodo Payments." : purchasing ? "Create your account to continue with your selected plan. Payment details come later, on Dodo Payments." : "Try every product with 5 free generations. No expiry. No card required.";
 
   return (
     <div className="login-auth-flow">
@@ -230,7 +230,7 @@ export function LoginForm({ destination = "/", purchasing = false, startWithSign
         <h1>{title}</h1>
         <p className="login-description">{description}</p>
       </div>
-      {mode === "register" && step === "details" && <div className="signup-free-benefits">
+      {!redeemingOffer && mode === "register" && step === "details" && <div className="signup-free-benefits">
         <Sparkles size={17} aria-hidden="true" /><span><strong>5 free generations per product. Yours to try anytime.</strong><small>No expiry. No card required for your free allowance.</small><small>Your first subscription also includes 7 days free. A payment method is required at checkout.</small></span>
       </div>}
       {error ? <div className="inline-notice inline-notice--danger" id="login-form-error" role="alert"><CircleAlert aria-hidden="true" size={18} /><span>{error}</span></div> : null}

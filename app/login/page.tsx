@@ -36,12 +36,13 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const checkout = selectedCheckout(parameters.checkout);
   const destination = safeLoginDestination(parameters.returnTo, plan, checkout, parameters.priority === "1");
   if (user) redirect(destination);
+  const redeemingOffer = destination.startsWith("/redeem/");
   const catalog = plan ? await getPublicPlanCatalog() : null;
   const chosenOffer = plan && catalog ? findPlanOffer(catalog, plan, parameters.priority === "1")?.selected : null;
   const dashboardOrigin = process.env.APP_ORIGIN || process.env.NEXT_PUBLIC_DASHBOARD_URL || "https://dashboard.gathos.com";
   const purchasePath = purchaseDestination(plan, checkout, parameters.priority === "1");
-  const oauthReturnTo = destination !== "/" && destination === purchasePath
-    ? new URL(purchasePath, dashboardOrigin).toString()
+  const oauthReturnTo = destination !== "/" && (destination === purchasePath || destination.startsWith("/redeem/"))
+    ? new URL(destination, dashboardOrigin).toString()
     : trustedOAuthReturnTo(destination, dashboardOrigin);
   const authQuery = oauthReturnTo ? "?return_to=" + encodeURIComponent(oauthReturnTo) : "";
   const error = parameters.error ? AUTH_ERRORS[parameters.error] || "Sign-in could not be completed." : "";
@@ -54,8 +55,9 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           <p className="eyebrow">Welcome to Gathos</p>
           {parameters.logged_out === "1" ? <div className="inline-notice inline-notice--success"><CheckIcon /> You have been signed out.</div> : null}
           {error ? <div className="inline-notice inline-notice--danger" role="alert">{error}</div> : null}
+          {redeemingOffer && <div className="login-plan-context">Sign in or create an account with the email address that received your offer.</div>}
           {plan && <div className="login-plan-context"><span>Selected: <strong>{chosenOffer?.display_name || "Your plan"}</strong></span><Link href={`/plans/${encodeURIComponent(plan)}${parameters.priority === "1" ? "?priority=1" : ""}`}>Review plan</Link></div>}
-          <LoginForm destination={destination} purchasing={Boolean(plan)} startWithSignup={parameters.signup === "1"}>
+          <LoginForm destination={destination} redeemingOffer={redeemingOffer} purchasing={Boolean(plan)} startWithSignup={parameters.signup === "1"}>
             <div className="login-divider"><span>or</span></div>
             <Link className="workos-button" href={`/api/auth/google${authQuery}`} prefetch={false}>
               <span className="social-provider-icons" aria-hidden="true">
@@ -105,7 +107,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         <div className="login-feature-list">
           <div><span><AnalyticsIcon /></span><p><strong>5 free generations per product</strong><small>Try each available product at your own pace</small></p></div>
           <div><span><KeyIcon /></span><p><strong>No expiry. No card to start.</strong><small>Your free generations are ready whenever you are</small></p></div>
-          <div><span><SparklesIcon /></span><p><strong>7 days free on your first subscription</strong><small>Add a payment method at checkout. Billing starts after your trial.</small></p></div>
+          <div><span><SparklesIcon /></span><p><strong>{redeemingOffer ? "Your personal offer is saved" : "7 days free on your first subscription"}</strong><small>{redeemingOffer ? "Continue to your offer after signing in. Review payment details securely on Dodo Payments." : "Add a payment method at checkout. Billing starts after your trial."}</small></p></div>
         </div>
         <p className="login-story-footer">Free generation allowance ends permanently when subscription access starts.</p>
       </aside>

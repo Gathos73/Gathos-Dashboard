@@ -101,3 +101,14 @@ preserves existing cookies. Keep session signing secrets separate between
 environments. The dashboard referral route also accepts `COOKIE_DOMAIN`.
 
 Build-time `NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_API_URL` select landing-page links and API examples. These are public URLs, never credentials.
+
+## Offer redemption
+
+`/redeem/{token}` shows a personal offer without consuming it. Customers sign in
+or create an account, select an eligible plan, and continue to account-bound
+Dodo checkout. Password login/signup and OAuth preserve the redemption route.
+Cancellation returns to the saved selection; successful payment confirmation
+returns to the dashboard home. The matching backend and migration
+`0042_customer_offers` are required. Campaign emails also link to
+`/offers/unsubscribe/{token}`, which asks for confirmation before recording a
+sales-email opt-out. Campaign support requires backend migration `0043_offer_campaigns`.

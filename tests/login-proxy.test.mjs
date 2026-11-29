@@ -100,3 +100,37 @@ test('desktop authorization rejects duplicate JSON security fields', async (t) =
   assert.equal(response.status, 400);
   assert.deepEqual(await response.json(), { error: 'invalid_desktop_request' });
 });
+
+test('offer inspection is GET-only and payment requires a same-origin POST', async (t) => {
+  const token = '12345678-1234-4234-8234-123456789abc.' + 'a'.repeat(64);
+  let calls = 0;
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    calls++;
+    assert.equal(url.pathname, '/api/offers/' + token + (options.method === 'POST' ? '/checkout' : ''));
+    return Response.json({ ok: true });
+  });
+  const inspect = { params: Promise.resolve({ path: ['offers', token] }) };
+  const pay = { params: Promise.resolve({ path: ['offers', token, 'checkout'] }) };
+  assert.equal((await route.GET(request('GET'), inspect)).status, 200);
+  assert.equal((await route.POST(request('POST'), inspect)).status, 404);
+  assert.equal((await route.GET(request('GET'), pay)).status, 404);
+  assert.equal((await route.POST(request('POST', 'https://evil.test'), pay)).status, 403);
+  assert.equal((await route.POST(request('POST'), pay)).status, 200);
+  assert.equal(calls, 2);
+});
+
+test('campaign unsubscribe requires an explicit same-origin POST', async (t) => {
+  const token = '12345678-1234-4234-8234-123456789abc.' + 'b'.repeat(64);
+  let calls = 0;
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    calls++;
+    assert.equal(url.pathname, '/api/offers/' + token + '/unsubscribe');
+    assert.equal(options.method, 'POST');
+    return Response.json({ ok: true });
+  });
+  const context = { params: Promise.resolve({ path: ['offers', token, 'unsubscribe'] }) };
+  assert.equal((await route.GET(request('GET'), context)).status, 404);
+  assert.equal((await route.POST(request('POST', 'https://evil.test'), context)).status, 403);
+  assert.equal((await route.POST(request('POST'), context)).status, 200);
+  assert.equal(calls, 1);
+});
