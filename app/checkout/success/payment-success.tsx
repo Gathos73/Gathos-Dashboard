@@ -5,7 +5,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { DashboardApiError, dashboardRequest } from "@/lib/client-api";
 import { CheckIcon, KeyIcon } from "@/components/icons";
 
-type PaymentStatus = { status: "pending" | "confirmed" | "trial_active" | "failed" | "inactive"; plan_name: string; trial_ends_at?: string | null };
+type PaymentStatus = { offer_redemption?: boolean; status: "pending" | "confirmed" | "trial_active" | "failed" | "inactive"; plan_name: string; trial_ends_at?: string | null };
 
 function Confetti() {
   return (
@@ -23,7 +23,7 @@ function Confetti() {
   );
 }
 
-export function PaymentSuccess({ checkout }: { checkout: string }) {
+export function PaymentSuccess({ checkout, returnHome = false }: { checkout: string; returnHome?: boolean }) {
   const [payment, setPayment] = useState<PaymentStatus | null>(null);
   const [message, setMessage] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -38,6 +38,7 @@ export function PaymentSuccess({ checkout }: { checkout: string }) {
         const result = await dashboardRequest<PaymentStatus>("/api/auth/checkout/" + encodeURIComponent(checkout), { cache: "no-store" });
         if (!active) return;
         setPayment(result);
+        if ((returnHome || result.offer_redemption) && result.status === "confirmed") { window.location.replace("/"); return; }
         if (result.status !== "pending") return;
       } catch (failure) {
         if (!active) return;
@@ -59,7 +60,7 @@ export function PaymentSuccess({ checkout }: { checkout: string }) {
     }
     void check();
     return () => { active = false; clearTimeout(timer); };
-  }, [checkout, attempt]);
+  }, [checkout, attempt, returnHome]);
 
   const trialActive = payment?.status === "trial_active";
   const confirmed = payment?.status === "confirmed" || trialActive;

@@ -74,3 +74,14 @@ test('already signed-in users retain priority and desktop return destinations', 
   await assert.rejects(page({ searchParams: Promise.resolve({ plan: 'pro', priority: '1' }) }), /redirect:\/checkout\?plan=pro&priority=1/);
   await assert.rejects(page({ searchParams: Promise.resolve({ returnTo: '/desktop-login?resume=1' }) }), /redirect:\/desktop-login\?resume=1/);
 });
+
+test('offer redemption survives password signup and all OAuth providers', async () => {
+  const destination = '/redeem/12345678-1234-4234-8234-123456789abc.' + 'a'.repeat(64);
+  const tree = await loadPage()({ searchParams: Promise.resolve({ returnTo: destination, signup: '1' }) });
+  assert.equal(find(tree, node => node.type === 'LoginForm').props.destination, destination);
+  assert.equal(find(tree, node => node.type === 'LoginForm').props.redeemingOffer, true);
+  assertOAuthReturnTo(tree, destination);
+  await assert.rejects(loadPage({ userId: 'existing' })({ searchParams: Promise.resolve({ returnTo: destination }) }), new RegExp('redirect:' + destination));
+  assert.equal(purchase.safeLoginDestination('//evil.test/redeem/token', null, null), '/');
+  assert.equal(purchase.safeLoginDestination(destination + '?redirect=https://evil.test', null, null), '/');
+});

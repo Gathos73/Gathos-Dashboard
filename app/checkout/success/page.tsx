@@ -10,11 +10,12 @@ export const metadata: Metadata = { title: "Payment confirmation" };
 export default async function PaymentSuccessPage({
   searchParams,
 }: {
-  searchParams: Promise<{ checkout?: string }>;
+  searchParams: Promise<{ checkout?: string; offer?: string }>;
 }) {
-  const checkout = selectedCheckout((await searchParams).checkout);
+  const parameters = await searchParams;
+  const checkout = selectedCheckout(parameters.checkout);
   if (!checkout) redirect("/subscription");
   const user = await getCurrentUser();
   if (!user) redirect("/login?checkout=" + encodeURIComponent(checkout));
-  return <PaymentSuccess checkout={checkout} />;
+  return <PaymentSuccess checkout={checkout} returnHome={parameters.offer === "1"} />;
 }

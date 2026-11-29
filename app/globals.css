@@ -6590,3 +6590,15 @@ pre,
   .plan-review-footer { padding: 23px 24px; flex-wrap: wrap; gap: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .plan-choice { transition: none; } }
+
+.redeem-content { max-width: 620px; }
+.redeem-expiry { font-size: 13px; }
+.redeem-plans { border: 0; padding: 0; margin: 28px 0; display: grid; gap: 12px; text-align: left; }
+.redeem-plan { display: flex; align-items: center; gap: 16px; border: 1px solid #dad8d1; border-radius: 14px; padding: 20px; cursor: pointer; background: #fff; }
+.redeem-plan.is-selected { border-color: #078a52; box-shadow: 0 0 0 1px #078a52; }
+.redeem-plan > span { display: grid; gap: 8px; }
+.redeem-plan s { color: #777; margin-right: 8px; }
+.redeem-plan small { color: #65655f; line-height: 1.6; }
+.redeem-auth { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+
+.redeem-plan input[type=radio] { flex: 0 0 18px; width: 18px; height: 18px; margin: 0; accent-color: #078a52; }
