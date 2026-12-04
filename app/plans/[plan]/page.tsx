@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Markdown from "react-markdown";
+import remarkBreaks from "remark-breaks";
+import remarkGfm from "remark-gfm";
+import "./plan-description.css";
 import { getCurrentUser } from "@/lib/server-user";
 import { getPublicPlanCatalog } from "@/lib/server-plan-catalog";
 import { findPlanOffer } from "@/lib/plan-catalog";
@@ -28,6 +32,10 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
     </main>;
   }
   return <PlanDetails plan={match.plan} selectedPriority={priority} windowSeconds={catalog.window_seconds}
-    freeGenerations={catalog.free_generations_per_product ?? 5} trialDays={catalog.subscription_trial_days ?? 7}
-    trialEligible={user ? Boolean(user.subscription_trial_eligible) : null} siteUrl={site} />;
+    trialDays={catalog.subscription_trial_days ?? 7}
+    trialEligible={user ? Boolean(user.subscription_trial_eligible) : null} siteUrl={site}>
+    <Markdown remarkPlugins={[remarkGfm, remarkBreaks]} skipHtml>
+      {match.plan.description || "Everything your next idea needs. Generate, experiment, and build with one unified API."}
+    </Markdown>
+  </PlanDetails>;
 }

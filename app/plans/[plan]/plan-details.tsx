@@ -1,15 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, AudioLines, Check, Code2, Image, KeyRound, Layers3, LockKeyhole, Mic, ShieldCheck, Sparkles, Video, Zap } from "lucide-react";
 import { formatPlanAmount, planCadence, type PublicPlan } from "@/lib/plan-catalog";
 
 const productIcons = { image: Image, image2image: Layers3, tts: AudioLines, stt: Mic, video: Video };
 
-export function PlanDetails({ plan, selectedPriority, windowSeconds, freeGenerations, trialDays, trialEligible, siteUrl }: {
-  plan: PublicPlan; selectedPriority: boolean; windowSeconds: number; freeGenerations: number;
-  trialDays: number; trialEligible: boolean | null; siteUrl: string;
+export function PlanDetails({ plan, selectedPriority, windowSeconds, trialDays, trialEligible, siteUrl, children }: {
+  plan: PublicPlan; selectedPriority: boolean; windowSeconds: number;
+  trialDays: number; trialEligible: boolean | null; siteUrl: string; children: ReactNode;
 }) {
   const [priority, setPriority] = useState(Boolean(plan.priority_option && selectedPriority));
   const selected = priority && plan.priority_option ? plan.priority_option : plan;
@@ -31,7 +31,7 @@ export function PlanDetails({ plan, selectedPriority, windowSeconds, freeGenerat
       <section className="plan-review-details" aria-labelledby="plan-title">
         <p className="plan-review-eyebrow">MAKE ROOM FOR WHAT’S NEXT</p>
         <div className="plan-review-title"><span className="plan-review-emblem"><Sparkles size={27} strokeWidth={1.5} aria-hidden="true" /></span><h1 id="plan-title">{plan.display_name}</h1></div>
-        <p className="plan-review-intro">{plan.description || "Everything your next idea needs. Generate, experiment, and build with one unified API."}</p>
+        <div className="plan-review-intro plan-description">{children}</div>
         <div className="plan-review-columns">
           <section aria-labelledby="includes-title"><h2 id="includes-title">Included products</h2>
             <ul className="plan-review-products">{plan.products.map((product) => {
@@ -53,7 +53,6 @@ export function PlanDetails({ plan, selectedPriority, windowSeconds, freeGenerat
           <div><KeyRound size={19} aria-hidden="true" /><span><strong>One API. Your whole workflow.</strong><small>Connect your app and track every generation in one place.</small></span></div>
           {offerTrial && <div><ShieldCheck size={19} aria-hidden="true" /><span><strong>{trialDays} days to make it yours.</strong><small>Free on your first subscription. Add a payment method at checkout.</small></span></div>}
         </div>
-        <aside className="plan-review-free"><span className="plan-review-free-icon"><Sparkles size={18} aria-hidden="true" /></span><div><strong>Just exploring? Start for free.</strong><p>{freeGenerations} generations per product. No expiry. No card needed.</p></div><Link href="/login?signup=1">Try Gathos <ArrowRight size={15} aria-hidden="true" /></Link></aside>
       </section>
       <aside className="plan-review-summary" aria-labelledby="subscription-choice-title">
         <div className="plan-review-summary-inner">
@@ -78,7 +77,6 @@ export function PlanDetails({ plan, selectedPriority, windowSeconds, freeGenerat
           <Link className="button button-primary plan-review-continue" href={`/checkout?plan=${encodeURIComponent(selected.code)}${priority ? "&priority=1" : ""}`}>Continue <ArrowRight size={17} aria-hidden="true" /></Link>
           <p className="plan-review-secure"><LockKeyhole size={12} aria-hidden="true" /> Secure checkout with Dodo Payments</p>
           <p className="plan-review-terms">{offerTrial ? `Payment method required. ${price}${cadence} after your ${trialDays}-day trial, unless cancelled. ` : recurring ? `${price}${cadence}, billed on a recurring basis. ` : `${price} as a one-time payment. `}Applicable taxes are calculated at checkout.</p>
-          {offerTrial && <p className="plan-review-free-terms">Subscription access replaces your free generation allowance permanently.</p>}
         </div>
       </aside>
     </div>

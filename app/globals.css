@@ -6493,9 +6493,10 @@ pre,
 
 /* Public plan review: product details beside a quiet, focused checkout panel. */
 .plan-review-page { min-height: 100svh; background: #faf9f6; color: #1c2822; }
-.plan-review-header { max-width: 1320px; margin: auto; min-height: 91px; padding: 20px 48px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e6e8df; gap: 20px; }
-.plan-review-header > .brand-wordmark { font-size: 37px; text-decoration: none; color: #164730; }
+.plan-review-header { max-width: 1320px; margin: auto; min-height: 60px; padding: 6px 48px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e6e8df; gap: 20px; }
+.plan-review-header > .brand-wordmark { font-size: 30px; line-height: 1; text-decoration: none; color: #164730; }
 .plan-review-header > span, .plan-review-back { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; color: #6b726b; text-decoration: none; }
+.plan-review-header > a { display: inline-flex; align-items: center; min-height: 44px; }
 .plan-review-back:hover { color: #164730; text-decoration: underline; }
 .plan-review-layout { max-width: 1320px; display: grid; grid-template-columns: minmax(0, 1fr) 402px; margin: auto; }
 .plan-review-details { padding: 68px 52px 62px 48px; }
@@ -6527,11 +6528,6 @@ pre,
 .plan-review-essentials strong, .plan-review-essentials small { display: block; }
 .plan-review-essentials strong { font-size: 11px; font-weight: 600; color: #30402e; }
 .plan-review-essentials small { font-size: 10px; margin-top: 4px; line-height: 1.8; color: #7e8578; }
-.plan-review-free { display: flex; align-items: center; gap: 12px; padding: 20px 0; margin-top: 21px; border-top: 1px solid #e0e4da; }
-.plan-review-free-icon { color: #7d936b; }
-.plan-review-free strong { font-size: 11px; font-weight: 600; }
-.plan-review-free p { font-size: 10px; color: #7a8374; margin: 5px 0 0; }
-.plan-review-free a { display: flex; align-items: center; gap: 8px; margin-left: auto; font-size: 11px; font-weight: 600; white-space: nowrap; color: #255f3e; text-decoration: none; }
 .plan-review-summary { background: #f0f2ea; border-left: 1px solid #e0e6d8; padding: 42px 30px; }
 .plan-review-summary-inner { position: sticky; top: 28px; }
 .plan-review-summary .plan-review-eyebrow { margin-bottom: 12px; }
@@ -6557,8 +6553,7 @@ pre,
 .plan-review-continue.button { display: flex; justify-content: center; align-items: center; gap: 10px; background: #275537; border-color: #275537; color: white; width: 100%; border-radius: 8px; padding: 13px 20px; margin-top: 22px; font-size: 12px; }
 .plan-review-continue.button:hover { background: #1d4329; }
 .plan-review-secure { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 9px; color: #7b8772; margin: 13px 0 22px; }
-.plan-review-terms, .plan-review-free-terms { font-size: 9px; line-height: 1.9; color: #7d8676; margin: 0; }
-.plan-review-free-terms { margin-top: 8px; }
+.plan-review-terms { font-size: 9px; line-height: 1.9; color: #7d8676; margin: 0; }
 .plan-review-footer { max-width: 1320px; margin: auto; padding: 24px 48px; border-top: 1px solid #e2e6dc; display: flex; gap: 24px; align-items: center; font-size: 9px; color: #909688; }
 .plan-review-footer > span { margin-right: auto; }
 .plan-review-footer a { text-decoration: none; }
@@ -6574,11 +6569,9 @@ pre,
   .plan-review-details { padding: 42px 30px; }
   .plan-review-summary { padding: 35px 24px; }
   .plan-review-columns { gap: 16px; }
-  .plan-review-free { flex-wrap: wrap; }
-  .plan-review-free a { margin-left: 30px; }
 }
 @media (max-width: 760px) {
-  .plan-review-header { padding: 18px 22px; min-height: 76px; }
+  .plan-review-header { padding: 3px 22px; min-height: 52px; }
   .plan-review-header > span { display: none; }
   .plan-review-layout { display: flex; flex-direction: column; }
   .plan-review-details { padding: 35px 24px 16px; }
