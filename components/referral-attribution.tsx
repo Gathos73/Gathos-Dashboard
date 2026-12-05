@@ -1,5 +1,7 @@
 "use client";
 
+import { dashboardPath } from "@/lib/paths";
+
 import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 
@@ -11,7 +13,7 @@ export function ReferralAttribution() {
 
   useEffect(() => {
     if (!referral || !CODE_PATTERN.test(referral)) return;
-    void fetch("/api/referral", {
+    void fetch(dashboardPath("/api/referral"), {
       body: JSON.stringify({ code: referral }),
       credentials: "same-origin",
       headers: { "content-type": "application/json" },

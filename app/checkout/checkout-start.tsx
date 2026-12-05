@@ -1,5 +1,7 @@
 "use client";
 
+import { dashboardPath } from "@/lib/paths";
+
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { DashboardApiError, dashboardRequest, jsonRequest } from "@/lib/client-api";
@@ -45,7 +47,7 @@ export function CheckoutStart({ plan, userId, cancelled, priorityPlan = false }:
     void request.then((result) => {
       if (!active) return;
       if (result.completed) {
-        window.location.replace("/checkout/success?checkout=" + encodeURIComponent(result.checkout_id));
+        window.location.replace(dashboardPath("/checkout/success?checkout=" + encodeURIComponent(result.checkout_id)));
         return;
       }
       const target = new URL(result.url || "");
@@ -56,7 +58,7 @@ export function CheckoutStart({ plan, userId, cancelled, priorityPlan = false }:
     }).catch((failure: unknown) => {
       if (!active) return;
       if (failure instanceof DashboardApiError && failure.status === 401) {
-        window.location.replace("/login?plan=" + encodeURIComponent(plan) + (priorityPlan ? "&priority=1" : ""));
+        window.location.replace(dashboardPath("/login?plan=" + encodeURIComponent(plan) + (priorityPlan ? "&priority=1" : "")));
         return;
       }
       pending.current = null;

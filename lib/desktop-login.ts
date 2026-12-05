@@ -41,7 +41,7 @@ export function trustedOAuthReturnTo(destination: string, dashboardOrigin: strin
   if (!safeDestination) return null;
   try {
     const origin = new URL(dashboardOrigin);
-    const target = new URL(safeDestination, origin);
+    const target = new URL(`${origin.toString().replace(/\/+$/, '')}${safeDestination}`);
     if (target.origin !== origin.origin || target.protocol !== "https:" && origin.hostname !== "localhost") return null;
     return target.toString();
   } catch {

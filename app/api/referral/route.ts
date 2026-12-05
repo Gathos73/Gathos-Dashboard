@@ -22,7 +22,8 @@ function referralCookieDomain(hostname: string): string | undefined {
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   const origin = request.headers.get("origin");
-  if (origin && origin !== (process.env.APP_ORIGIN || request.nextUrl.origin)) {
+  const publicOrigin = process.env.APP_ORIGIN || request.nextUrl.origin;
+  if (origin && origin !== publicOrigin) {
     return NextResponse.json({ error: "invalid_origin" }, { status: 403 });
   }
   const body = await request.json().catch(() => null) as { code?: unknown } | null;
@@ -45,7 +46,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
   const response = NextResponse.json({ ok: true, code, captured: true });
   response.cookies.set(cookieName("gathos_ref"), code, {
-    domain: referralCookieDomain(request.nextUrl.hostname.toLowerCase()),
+    // External rewrites may expose the upstream's vercel.app host here. Cookie
+    // scope follows the configured public origin, never forwarded client headers.
+    domain: referralCookieDomain(new URL(publicOrigin).hostname.toLowerCase()),
     httpOnly: true,
     maxAge: THIRTY_DAYS,
     path: "/",

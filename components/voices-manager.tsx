@@ -1,5 +1,7 @@
 "use client";
 
+import { dashboardPath } from "@/lib/paths";
+
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -91,7 +93,7 @@ export function VoicesManager({ demo, initialVoices }: { demo: boolean; initialV
       const payload = await dashboardRequest<{ url?: string }>(`/api/voices/${voice.id}/url`);
       if (!payload.url) throw new Error("A playback URL was not returned.");
       audio.current?.pause();
-      const player = new Audio(payload.url);
+      const player = new Audio(dashboardPath(payload.url));
       audio.current = player;
       player.onended = () => setPlaying(null);
       player.onerror = () => {
@@ -177,7 +179,7 @@ export function VoicesManager({ demo, initialVoices }: { demo: boolean; initialV
                 className="preset-preview"
                 controls
                 preload="none"
-                src={voice.sampleUrl}
+                src={dashboardPath(voice.sampleUrl)}
                 onPlay={(event) => {
                   if (audio.current !== event.currentTarget) audio.current?.pause();
                   audio.current = event.currentTarget;

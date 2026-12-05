@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  basePath: "/dashboard",
   agentRules: false,
   output: process.env.VERCEL ? undefined : "standalone",
   poweredByHeader: false,

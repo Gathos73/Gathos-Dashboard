@@ -1,5 +1,7 @@
 "use client";
 
+import { dashboardPath } from "@/lib/paths";
+
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { DashboardApiError, dashboardRequest, jsonRequest } from "@/lib/client-api";
@@ -100,7 +102,7 @@ export function DesktopLoginFlow({ initialRequest, resume, validStart }: { initi
       {phase === "ready" ? <button className="button button-primary desktop-login-button" disabled={busy} onClick={authorize} type="button">Continue to Gathos Desktop</button> : null}
       {phase === "authorizing" ? <button className="button button-primary desktop-login-button" disabled type="button">Authorizing…</button> : null}
       {phase === "opening" ? <button className="button button-primary desktop-login-button" onClick={() => window.location.assign(desktopUrl)} type="button">Open Gathos Desktop again</button> : null}
-      {phase === "signed-out" ? <a className="button button-primary desktop-login-button" href={DESKTOP_LOGIN_RETURN_TO}>Sign in to continue</a> : null}
+      {phase === "signed-out" ? <a className="button button-primary desktop-login-button" href={dashboardPath(DESKTOP_LOGIN_RETURN_TO)}>Sign in to continue</a> : null}
       {phase === "error" && transaction ? <button className="button button-primary desktop-login-button" onClick={authorize} type="button">Try authorization again</button> : null}
       {transaction && !["expired", "invalid"].includes(phase) ? <button className="desktop-login-cancel" disabled={busy} onClick={cancel} type="button">Cancel</button> : null}
     </section>

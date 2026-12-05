@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { getCurrentUser } from "@/lib/server-user";
@@ -20,7 +19,7 @@ export default async function CheckoutPage({
     return (
       <main className="purchase-page">
         <h1>Choose your plan</h1>
-        <Link className="button button-primary" href={(process.env.NEXT_PUBLIC_SITE_URL || "https://gathos.com") + "/#pricing"}>View plans</Link>
+        <a className="button button-primary" href={(process.env.NEXT_PUBLIC_SITE_URL || "https://gathos.com") + "/#pricing"}>View plans</a>
       </main>
     );
   }

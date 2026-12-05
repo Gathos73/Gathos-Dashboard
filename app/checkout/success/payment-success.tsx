@@ -1,5 +1,7 @@
 "use client";
 
+import { dashboardPath } from "@/lib/paths";
+
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
 import { DashboardApiError, dashboardRequest } from "@/lib/client-api";
@@ -38,12 +40,12 @@ export function PaymentSuccess({ checkout, returnHome = false }: { checkout: str
         const result = await dashboardRequest<PaymentStatus>("/api/auth/checkout/" + encodeURIComponent(checkout), { cache: "no-store" });
         if (!active) return;
         setPayment(result);
-        if ((returnHome || result.offer_redemption) && result.status === "confirmed") { window.location.replace("/"); return; }
+        if ((returnHome || result.offer_redemption) && result.status === "confirmed") { window.location.replace(dashboardPath("/")); return; }
         if (result.status !== "pending") return;
       } catch (failure) {
         if (!active) return;
         if (failure instanceof DashboardApiError && failure.status === 401) {
-          window.location.replace("/login?checkout=" + encodeURIComponent(checkout));
+          window.location.replace(dashboardPath("/login?checkout=" + encodeURIComponent(checkout)));
           return;
         }
         if (failure instanceof DashboardApiError && failure.status === 404) {

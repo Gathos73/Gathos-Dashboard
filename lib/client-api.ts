@@ -1,4 +1,5 @@
 import { cachedRequest, clearRequestCache } from "./request-cache";
+import { dashboardPath } from "./paths";
 
 export class DashboardApiError extends Error {
   retryAfterSeconds?: number;
@@ -26,7 +27,7 @@ export async function dashboardRequest<T>(url: string, options: RequestInit = {}
 }
 
 async function uncachedRequest<T>(url: string, options: RequestInit): Promise<T> {
-  const response = await fetch(url, {
+  const response = await fetch(dashboardPath(url), {
     cache: "no-store",
     credentials: "same-origin",
     ...options,

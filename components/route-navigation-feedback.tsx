@@ -3,6 +3,7 @@
 import type { FocusEvent, MouseEvent, PointerEvent, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { dashboardPath, dashboardRoute, DASHBOARD_BASE_PATH } from "@/lib/paths";
 
 type NavigationDetail = { href: string; label?: string; fromPath?: string };
 
@@ -33,7 +34,7 @@ export function RouteNavigationFeedback({
     if (!element) return null;
     const href = element instanceof HTMLAnchorElement
       ? element.href
-      : element.dataset.navigationHref;
+      : element.dataset.navigationHref && dashboardPath(element.dataset.navigationHref);
     if (!href) return null;
     return {
       href,
@@ -48,9 +49,10 @@ export function RouteNavigationFeedback({
     if (!detail) return;
     const destination = new URL(detail.href, window.location.href);
     const href = `${destination.pathname}${destination.search}`;
-    if (destination.origin === window.location.origin && !prefetched.current.has(href)) {
+    const inDashboard = destination.pathname === DASHBOARD_BASE_PATH || destination.pathname.startsWith(`${DASHBOARD_BASE_PATH}/`);
+    if (destination.origin === window.location.origin && inDashboard && !prefetched.current.has(href)) {
       prefetched.current.add(href);
-      router.prefetch(href);
+      router.prefetch(dashboardRoute(href));
     }
   };
 

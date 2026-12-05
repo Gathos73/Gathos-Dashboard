@@ -1,5 +1,7 @@
 "use client";
 
+import { dashboardPath } from "@/lib/paths";
+
 import { useState } from "react";
 import { dashboardRequest } from "@/lib/client-api";
 import { safeDownload, type GenerationDetail } from "@/lib/generations";
@@ -29,7 +31,7 @@ export function PlaygroundDownload({ output, generationId, service }: {
         href = safeDownload(asset?.download_path || generation?.download_path || null) || output;
         filename = asset?.filename;
       }
-      const response = await fetch(href, { credentials: "same-origin", cache: "no-store" });
+      const response = await fetch(dashboardPath(href), { credentials: "same-origin", cache: "no-store" });
       if (!response.ok) throw new Error("Unable to download this asset. Please try again.");
       const blob = await response.blob();
       const extension = ({

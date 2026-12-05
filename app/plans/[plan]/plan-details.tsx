@@ -23,9 +23,9 @@ export function PlanDetails({ plan, selectedPriority, windowSeconds, trialDays, 
 
   return <main className="plan-review-page">
     <header className="plan-review-header">
-      <Link className="brand-wordmark" href={siteUrl}>Gathos</Link>
+      <a className="brand-wordmark" href={siteUrl}>Gathos</a>
       <span><LockKeyhole size={13} aria-hidden="true" /> Your plan, made simple</span>
-      <Link className="plan-review-back" href={siteUrl + "/#pricing"}><ArrowLeft size={15} aria-hidden="true" /> All plans</Link>
+      <a className="plan-review-back" href={siteUrl + "/#pricing"}><ArrowLeft size={15} aria-hidden="true" /> All plans</a>
     </header>
     <div className="plan-review-layout">
       <section className="plan-review-details" aria-labelledby="plan-title">
@@ -80,6 +80,6 @@ export function PlanDetails({ plan, selectedPriority, windowSeconds, trialDays, 
         </div>
       </aside>
     </div>
-    <footer className="plan-review-footer"><span>Gathos · Built for your next idea.</span><Link href={siteUrl + "/legal?tab=terms"}>Terms</Link><Link href={siteUrl + "/legal?tab=privacy"}>Privacy</Link></footer>
+    <footer className="plan-review-footer"><span>Gathos · Built for your next idea.</span><a href={siteUrl + "/legal?tab=terms"}>Terms</a><a href={siteUrl + "/legal?tab=privacy"}>Privacy</a></footer>
   </main>;
 }

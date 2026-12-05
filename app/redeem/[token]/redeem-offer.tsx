@@ -1,4 +1,6 @@
 "use client";
+
+import { dashboardPath } from "@/lib/paths";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -32,7 +34,7 @@ export function RedeemOffer({ token, signedIn, cancelled }: { token: string; sig
     try {
       const result = await dashboardRequest<{ url: string; checkout_id: string; completed: boolean }>(
         "/api/offers/" + encodeURIComponent(token) + "/checkout", jsonRequest({ plan_id: planId }, { method: "POST" }));
-      if (result.completed) { window.location.replace("/"); return; }
+      if (result.completed) { window.location.replace(dashboardPath("/")); return; }
       const url = new URL(result.url);
       if (url.protocol !== "https:" || !["checkout.dodopayments.com", "test.checkout.dodopayments.com"].includes(url.hostname) || url.username || url.password) throw new Error("The payment link could not be verified.");
       window.location.assign(url.toString());

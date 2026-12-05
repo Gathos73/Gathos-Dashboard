@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { dashboardUrl } from "@/lib/paths";
 import { redirect } from "next/navigation";
 
 import { ArrowLeftIcon, AnalyticsIcon, CheckIcon, KeyIcon, SparklesIcon } from "@/components/icons";
@@ -39,11 +40,11 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const redeemingOffer = destination.startsWith("/redeem/");
   const catalog = plan ? await getPublicPlanCatalog() : null;
   const chosenOffer = plan && catalog ? findPlanOffer(catalog, plan, parameters.priority === "1")?.selected : null;
-  const dashboardOrigin = process.env.APP_ORIGIN || process.env.NEXT_PUBLIC_DASHBOARD_URL || "https://dashboard.gathos.com";
+  const dashboardOrigin = process.env.APP_ORIGIN || process.env.NEXT_PUBLIC_DASHBOARD_URL || "https://gathos.com";
   const purchasePath = purchaseDestination(plan, checkout, parameters.priority === "1");
   const oauthReturnTo = destination !== "/" && (destination === purchasePath || destination.startsWith("/redeem/"))
-    ? new URL(destination, dashboardOrigin).toString()
-    : trustedOAuthReturnTo(destination, dashboardOrigin);
+    ? dashboardUrl(destination, dashboardOrigin)
+    : trustedOAuthReturnTo(destination, dashboardUrl("/", dashboardOrigin));
   const authQuery = oauthReturnTo ? "?return_to=" + encodeURIComponent(oauthReturnTo) : "";
   const error = parameters.error ? AUTH_ERRORS[parameters.error] || "Sign-in could not be completed." : "";
 
@@ -91,14 +92,14 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           <div className="login-security"><span className="status-dot" /><p><strong>Secure Gathos authentication</strong><small>Every sign-in method creates the same secure HTTP-only session.</small></p></div>
           <p className="login-legal">By continuing, you agree to the Gathos <a href={`${siteUrl}/legal?tab=terms`}>Terms</a> and <a href={`${siteUrl}/legal?tab=privacy`}>Privacy Policy</a>.</p>
         </div>
-        <Link className="back-to-site" href={siteUrl}><ArrowLeftIcon size={14} /> Back to site</Link>
+        <a className="back-to-site" href={siteUrl}><ArrowLeftIcon size={14} /> Back to site</a>
       </section>
 
       <aside className="login-story">
-        <Link className="login-brand" href={siteUrl}>
+        <a className="login-brand" href={siteUrl}>
           <span aria-hidden="true" className="brand-mark brand-mark--large">G</span>
           <span><strong className="brand-wordmark">Gathos</strong><small>Developer dashboard</small></span>
-        </Link>
+        </a>
         <div className="login-story-copy">
           <p className="eyebrow eyebrow--light">One creative API workspace</p>
           <h2>A little room to try.<br />A lot of room to create.</h2>

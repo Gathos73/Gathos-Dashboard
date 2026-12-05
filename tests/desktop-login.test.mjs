@@ -52,6 +52,7 @@ test('accepts only allowlisted internal login return destinations', () => {
   }
   assert.equal(safeDashboardReturnTo(['/desktop-login?resume=1', '/']), null);
   assert.equal(trustedOAuthReturnTo('/desktop-login?resume=1', 'https://dashboard.gathos.com'), 'https://dashboard.gathos.com/desktop-login?resume=1');
+  assert.equal(trustedOAuthReturnTo('/desktop-login?resume=1', 'https://gathos.com/dashboard/'), 'https://gathos.com/dashboard/desktop-login?resume=1');
   assert.equal(trustedOAuthReturnTo('https://evil.test', 'https://dashboard.gathos.com'), null);
 });
 

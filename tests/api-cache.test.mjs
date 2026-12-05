@@ -6,8 +6,17 @@ import { clearRequestCache } from '../lib/request-cache.ts';
 
 const source = await readFile(new URL('../lib/client-api.ts', import.meta.url), 'utf8');
 const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText
-  .replaceAll('"./request-cache"', JSON.stringify(new URL('../lib/request-cache.ts', import.meta.url).href));
+  .replaceAll('"./request-cache"', JSON.stringify(new URL('../lib/request-cache.ts', import.meta.url).href))
+  .replaceAll('"./paths"', JSON.stringify(new URL('../lib/paths.ts', import.meta.url).href));
 const api = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`);
+
+test('browser API requests stay inside the dashboard deployment', async (t) => {
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    assert.equal(url, '/dashboard/api/auth/me');
+    return Response.json({ user: null });
+  });
+  await api.dashboardRequest('/api/auth/me');
+});
 
 test('Cloudflare HTML errors produce actionable messages without retrying submissions', async (t) => {
   const html = '<!DOCTYPE html><html><head><title>gathos.live | 502: Bad gateway</title></head><body>Host Error</body></html>';

@@ -1,5 +1,7 @@
 "use client";
 
+import { dashboardPath } from "@/lib/paths";
+
 import { useState } from "react";
 import { safeDownload } from "@/lib/generations";
 
@@ -14,7 +16,7 @@ export function DownloadOutput({ path, filename }: { path: string | null; filena
     setBusy(true);
     setError("");
     try {
-      const response = await fetch(href, { cache: "no-store", credentials: "same-origin" });
+      const response = await fetch(dashboardPath(href), { cache: "no-store", credentials: "same-origin" });
       if (!response.ok) {
         const body = await response.json().catch(() => ({}));
         throw new Error(body.message || body.error || "Unable to download this output.");

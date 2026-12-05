@@ -1,5 +1,5 @@
+import { dashboardPath } from "@/lib/paths";
 import type { Metadata } from "next";
-import Link from "next/link";
 import Markdown from "react-markdown";
 import remarkBreaks from "remark-breaks";
 import remarkGfm from "remark-gfm";
@@ -21,13 +21,13 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
   const site = process.env.NEXT_PUBLIC_SITE_URL || "https://gathos.com";
   if (!catalog || !match) {
     return <main className="purchase-page">
-      <Link className="purchase-brand" href={site}>Gathos</Link>
+      <a className="purchase-brand" href={site}>Gathos</a>
       <div className="purchase-content">
         <p className="eyebrow">Your plan</p>
         <h1>{!catalog ? "Plans couldn’t be loaded" : "This plan is no longer available"}</h1>
         <p>{!catalog ? "Please try again in a moment." : "Choose another plan to continue."}</p>
-        {!catalog && <a className="button button-primary" href={`/plans/${encodeURIComponent(code || "")}${priority ? "?priority=1" : ""}`}>Try again</a>}
-        <Link className="purchase-secondary" href={site + "/#pricing"}>Back to plans</Link>
+        {!catalog && <a className="button button-primary" href={dashboardPath(`/plans/${encodeURIComponent(code || "")}${priority ? "?priority=1" : ""}`)}>Try again</a>}
+        <a className="purchase-secondary" href={site + "/#pricing"}>Back to plans</a>
       </div>
     </main>;
   }

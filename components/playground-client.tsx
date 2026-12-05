@@ -1,5 +1,7 @@
 "use client";
 
+import { dashboardPath } from "@/lib/paths";
+
 import { useDashboardAccount } from "./dashboard-account";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -231,7 +233,7 @@ export function PlaygroundClient({ demo, user: initialUser, initialKeys }: { dem
       setConnectionError("");
       setJob({ generation_id: id, status: update.phase === "archival" ? "archiving" : update.status, progress: update.progress });
       if (update.status === "succeeded") {
-        setOutput(update.download_path || null);
+        setOutput(update.download_path ? dashboardPath(update.download_path) : null);
         setRunState("completed");
         done = true;
       } else if (["failed", "cancelled", "expired"].includes(update.status)) {
@@ -244,7 +246,7 @@ export function PlaygroundClient({ demo, user: initialUser, initialKeys }: { dem
         try { sessionStorage.removeItem(trackingKey); } catch { /* optional persistence */ }
       }
     }
-    const events = new EventSource(`/api/generations/${encodeURIComponent(id)}/events`);
+    const events = new EventSource(dashboardPath(`/api/generations/${encodeURIComponent(id)}/events`));
     events.onopen = () => { pushLive = true; };
     events.onerror = () => { pushLive = false; };
     events.onmessage = (message) => {

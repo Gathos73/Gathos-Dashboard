@@ -1,6 +1,6 @@
 # Gathos user dashboard
 
-Standalone Next.js App Router dashboard for `dashboard.gathos.com`. It is intentionally separate from both the public Vite site in `../gathos` and the internal console in `../admin`.
+Standalone Next.js App Router dashboard mounted at `gathos.com/dashboard`. It is intentionally separate from both the public Vite site in `../gathos` and the internal console in `../admin`.
 
 ## Local development
 
@@ -10,13 +10,13 @@ cp .env.example .env.local
 npm run dev
 ```
 
-The app runs on <http://localhost:3002> and expects the FastAPI backend on <http://localhost:8000>.
+The app runs on <http://localhost:3002/dashboard> and expects the FastAPI backend on <http://localhost:8000>.
 
 For UI work without a running backend, set `DASHBOARD_DEMO_MODE=true` in `.env.local`. Demo mode is accepted only while `NODE_ENV=development` and never bypasses production authentication.
 
 ## Production configuration
 
-The `.com` frontend is canonical; Vercel permanently redirects the `.live` custom domain to the matching `.com` path and query. The server-only `BACKEND_URL` may use either healthy API hostname. On FastAPI, set `DASHBOARD_URL=https://dashboard.gathos.com`, `COOKIE_DOMAIN=.gathos.com`, `WORKOS_API_KEY`, `WORKOS_CLIENT_ID`, and `WORKOS_REDIRECT_URI=https://api.gathos.com/auth/callback`. Register that exact HTTPS callback in WorkOS. AuthKit provides social login and configured SSO alongside the existing Gathos email/password fallback; both flows issue the same Gathos session cookie.
+The `.com` frontend is canonical; Vercel permanently redirects the `.live` custom domain to the matching `.com` path and query. The server-only `BACKEND_URL` may use either healthy API hostname. On FastAPI, set `DASHBOARD_URL=https://gathos.com/dashboard`, `COOKIE_DOMAIN=.gathos.com`, `WORKOS_API_KEY`, `WORKOS_CLIENT_ID`, and `WORKOS_REDIRECT_URI=https://api.gathos.com/auth/callback`. Register that exact HTTPS callback in WorkOS. AuthKit provides social login and configured SSO alongside the existing Gathos email/password fallback; both flows issue the same Gathos session cookie.
 
 ## Security boundary
 
@@ -112,3 +112,88 @@ returns to the dashboard home. The matching backend and migration
 `0042_customer_offers` are required. Campaign emails also link to
 `/offers/unsubscribe/{token}`, which asks for confirmation before recording a
 sales-email opt-out. Campaign support requires backend migration `0043_offer_campaigns`.
+
+## Unified-domain rollout
+
+The app is built with `basePath: "/dashboard"`. Next.js owns prefixes on `Link`,
+router navigation, and server redirects. `lib/paths.ts` adds the prefix for fetch,
+EventSource, browser navigation, media, and external OAuth return URLs. Keep these
+uses separate to avoid `/dashboard/dashboard` URLs. Backend URLs remain unchanged.
+
+Cloudflare's `gathos-dashboard-router` Worker forwards dashboard requests directly
+to `https://gathos-dashboard.vercel.app`, preserving the prefix. The code and
+Cloudflare setup guide are in the landing repository at `cloudflare/README.md`.
+The landing Vercel project has no dashboard rewrites. Keep the upstream alias
+available; do not redirect it to the public domain or the proxy will loop.
+
+Deployment checklist (changes span three repositories):
+
+1. In Cloudflare, bypass cache for `gathos.com/dashboard` and every path beginning
+   `/dashboard/`. Example Cache Rule expression:
+   `(http.host eq "gathos.com" and (http.request.uri.path eq "/dashboard" or starts_with(http.request.uri.path, "/dashboard/")))`.
+   Make sure no later rule overrides the bypass. Never cache dashboard HTML, API
+   responses, or React Server Component responses, even under a Cache Everything
+   rule. Keep DNS pointing at landing and proxied. Create the Worker from
+   landing's `cloudflare/dashboard-worker.mjs` and attach the Route
+   `gathos.com/dashboard*` after the upstream is ready. Its boundary check passes
+   similarly named paths to landing. Keep Workers Caching disabled and use fail
+   closed. The trailing wildcard covers queries on the bare `/dashboard` path.
+2. Set dashboard `APP_ORIGIN=https://gathos.com`,
+   `NEXT_PUBLIC_SITE_URL=https://gathos.com`, and
+   `NEXT_PUBLIC_API_URL=https://api.gathos.com`. Keep `BACKEND_URL`, cookie names,
+   cookie domain, session secret, and BFF signing settings aligned with backend.
+   `APP_ORIGIN` has no path. If `NEXT_PUBLIC_DASHBOARD_URL` is set, use
+   `https://gathos.com/dashboard`.
+3. Deploy the dashboard build and verify the upstream at
+   `https://gathos-dashboard.vercel.app/dashboard/login` (asset URLs must begin
+   `/dashboard/_next/`). Production deployment protection must permit the proxy
+   to reach that upstream.
+4. Deploy backend's auth retry update with
+   `DASHBOARD_URL=https://gathos.com/dashboard`, `COOKIE_DOMAIN=.gathos.com`, and
+   `https://gathos.com` in its credentialed CORS origins. Keep the registered OAuth
+   callback on the API host. This also moves generated checkout and email links.
+5. Set landing `VITE_DASHBOARD_URL=https://gathos.com/dashboard`. If its server-only
+   `DASHBOARD_URL` is present, set it to the same value. Activate the Cloudflare
+   route once dashboard/backend are ready, then deploy landing's links and service
+   worker together. Its service worker excludes dashboard requests and clears
+   the previous landing cache on activation.
+6. Verify public direct loads/reloads, password and provider login, logout, referral
+   attribution, plan selection, checkout success/cancellation, offer redemption,
+   voice playback, generation streams, downloads, and desktop login. Confirm
+   Cloudflare does not return cached personalized responses. Real OAuth and payment
+   flows need a deployed environment and cannot be fully verified by local tests.
+7. After validation, redirect old dashboard hostnames to
+   `https://gathos.com/dashboard` plus their original path and query. Do this with
+   a host-scoped redirect at Cloudflare or the old host's Vercel configuration;
+   preserve existing `/dashboard` prefixes rather than doubling them. Do not
+   redirect the `gathos-dashboard.vercel.app` upstream.
+
+Cloudflare Workers handles edge routing; a managed Vercel Microfrontends group
+and landing-side external rewrites are not used. Workers request/CPU limits and
+normal Vercel dashboard delivery/function limits still apply. The landing rewrite
+hop and its 120-second external proxy timeout are removed. Generation tracking
+still needs to reconnect or poll when connections drop.
+
+Local production verification: `npm run build`, then `npm start` (or the packaged standalone server), then open
+`http://localhost:3002/dashboard/login`. For self-hosting the landing server,
+configure equivalent `/dashboard` proxy routes on your edge before its landing
+fallback; `landing/server.mjs` itself is an SSR server, not the edge proxy.
+
+Rollback requires redeploying the previous dashboard and landing builds together
+and restoring backend/landing dashboard URL settings to the previous hostname,
+plus removing the Cloudflare Worker route.
+
+Validation for this migration: dashboard and landing production builds passed,
+as did dashboard lint/typecheck, 30 focused dashboard tests, 29 backend auth tests,
+13 landing desktop/editorial tests, and the service-worker privacy test. A local
+production HTTP check verified prefixed assets, authentication redirects, API
+forwarding, mutation origin checks, denied admin routes, OAuth return queries,
+referral cookie scope, and SSE with a stub backend. The complete dashboard suite
+also has three existing failures reproduced from its unchanged HEAD: one general
+API-key grant test and two STT examples expecting the old `.live` API hostname.
+
+Cloudflare routing validation: `npm run test:cloudflare` in landing passes all
+nine routing/service-worker tests. Wrangler's dry-run deployment also bundles the
+Worker successfully without bindings. Landing lint, production build, and the
+desktop/editorial suites pass after removing the Vercel rewrites. These checks
+do not activate or validate the live Cloudflare route.

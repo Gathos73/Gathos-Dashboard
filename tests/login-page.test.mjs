@@ -6,6 +6,7 @@ import ts from 'typescript';
 import * as purchase from '../lib/purchase.ts';
 import { trustedOAuthReturnTo } from '../lib/desktop-login.ts';
 import { findPlanOffer } from '../lib/plan-catalog.ts';
+import * as paths from '../lib/paths.ts';
 
 const require = createRequire(import.meta.url);
 const source = await readFile(new URL('../app/login/page.tsx', import.meta.url), 'utf8');
@@ -22,6 +23,7 @@ function loadPage(user = null) {
     '@/lib/server-user': { getCurrentUser: async () => user },
     '@/lib/purchase': purchase,
     '@/lib/desktop-login': { trustedOAuthReturnTo },
+    '@/lib/paths': paths,
     './login-form': { LoginForm: 'LoginForm' },
     '@/lib/server-plan-catalog': { getPublicPlanCatalog: async () => ({ plans: [plan] }) },
     '@/lib/plan-catalog': { findPlanOffer },
@@ -35,12 +37,12 @@ function find(node, predicate) {
   if (!node?.props) return undefined;
   return predicate(node) ? node : find(node.props.children, predicate);
 }
-const origin = process.env.APP_ORIGIN || process.env.NEXT_PUBLIC_DASHBOARD_URL || 'https://dashboard.gathos.com';
+const origin = process.env.APP_ORIGIN || process.env.NEXT_PUBLIC_DASHBOARD_URL || 'https://gathos.com';
 function assertOAuthReturnTo(tree, destination) {
   for (const path of ['/api/auth/google', '/api/auth/github', '/api/auth/login']) {
     const link = find(tree, node => node.type === 'Link' && node.props.href.startsWith(path));
     assert.ok(link);
-    assert.equal(new URL(link.props.href, origin).searchParams.get('return_to'), destination ? new URL(destination, origin).toString() : null);
+    assert.equal(new URL(link.props.href, origin).searchParams.get('return_to'), destination ? paths.dashboardUrl(destination, origin) : null);
   }
 }
 
