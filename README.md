@@ -162,11 +162,12 @@ Deployment checklist (changes span three repositories):
    voice playback, generation streams, downloads, and desktop login. Confirm
    Cloudflare does not return cached personalized responses. Real OAuth and payment
    flows need a deployed environment and cannot be fully verified by local tests.
-7. After validation, redirect old dashboard hostnames to
-   `https://gathos.com/dashboard` plus their original path and query. Do this with
-   a host-scoped redirect at Cloudflare or the old host's Vercel configuration;
-   preserve existing `/dashboard` prefixes rather than doubling them. Do not
-   redirect the `gathos-dashboard.vercel.app` upstream.
+7. `next.config.ts` redirects the old dashboard hostnames to
+   `https://gathos.com/dashboard` plus their original path and query. These
+   host-scoped redirects preserve existing `/dashboard` prefixes and leave the
+   `gathos-dashboard.vercel.app` upstream available to the Worker. They also keep
+   existing CTAs, email links, and backend OAuth/checkout returns working during
+   the transition to canonical URL settings.
 
 Cloudflare Workers handles edge routing; a managed Vercel Microfrontends group
 and landing-side external rewrites are not used. Workers request/CPU limits and

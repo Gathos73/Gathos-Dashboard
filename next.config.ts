@@ -6,6 +6,27 @@ const nextConfig: NextConfig = {
   output: process.env.VERCEL ? undefined : "standalone",
   poweredByHeader: false,
   reactStrictMode: true,
+  async redirects() {
+    // Existing CTAs, emails and backend OAuth/checkout returns still use these
+    // hosts. Keep their paths and queries while moving to the canonical mount.
+    // Never redirect the vercel.app alias used by the Cloudflare Worker.
+    return ["dashboard.gathos.com", "dashboard.gathos.live"].flatMap((host) => [
+      {
+        source: "/dashboard/:path*",
+        has: [{ type: "host" as const, value: host }],
+        destination: "https://gathos.com/dashboard/:path*",
+        permanent: true,
+        basePath: false as const,
+      },
+      {
+        source: "/:path*",
+        has: [{ type: "host" as const, value: host }],
+        destination: "https://gathos.com/dashboard/:path*",
+        permanent: true,
+        basePath: false as const,
+      },
+    ]);
+  },
   async headers() {
     return [
       {
